@@ -1,9 +1,11 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, MapPin, Globe } from 'lucide-react';
 import { Language, translations } from '../i18n/translations';
+import { addZonedDays, isSameZonedDate } from '../engine/timeZone';
 
 interface HeaderProps {
   currentDate: Date;
+  timeZone: string;
   onDateChange: (date: Date) => void;
   lang: Language;
   onToggleLang: () => void;
@@ -13,6 +15,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   currentDate,
+  timeZone,
   onDateChange,
   lang,
   onToggleLang,
@@ -22,23 +25,18 @@ export const Header: React.FC<HeaderProps> = ({
   const t = translations[lang];
 
   const handlePrevDay = () => {
-    const prev = new Date(currentDate);
-    prev.setDate(prev.getDate() - 1);
-    onDateChange(prev);
+    onDateChange(addZonedDays(currentDate, timeZone, -1));
   };
 
   const handleNextDay = () => {
-    const next = new Date(currentDate);
-    next.setDate(next.getDate() + 1);
-    onDateChange(next);
+    onDateChange(addZonedDays(currentDate, timeZone, 1));
   };
 
   const handleToday = () => {
     onDateChange(new Date());
   };
 
-  const isToday =
-    new Date().toDateString() === currentDate.toDateString();
+  const isToday = isSameZonedDate(new Date(), currentDate, timeZone);
 
   return (
     <header className="sticky top-0 z-30 bg-amber-900/95 backdrop-blur-md text-amber-50 shadow-md border-b border-amber-800/60 px-4 py-3">

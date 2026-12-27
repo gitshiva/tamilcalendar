@@ -1,3 +1,5 @@
+import { getTimeZoneOffsetHours, getZonedDateParts } from './timeZone';
+
 /**
  * High-precision astronomical formulas for Sun, Moon, and Ephemeris positions.
  * Self-contained, deterministic, and works 100% offline.
@@ -117,10 +119,13 @@ export function getMoonPhase(date: Date): MoonPhaseInfo {
   };
 }
 
-// Approximate Sunrise and Sunset in local standard time
-export function getSunTimes(date: Date, lat = 13.0827, lon = 80.2707) {
+// Approximate Sunrise and Sunset in the selected location's local time
+export function getSunTimes(date: Date, lat = 13.0827, lon = 80.2707, timeZone = 'Asia/Kolkata') {
   // Simplified solar zenith calculation for sunrise/sunset
-  const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
+  const localDate = getZonedDateParts(date, timeZone);
+  const { dayOfYear } = localDate;
+  const millisecondsPerDay = 86400000;
+  const localDateAsUtc = Date.UTC(localDate.year, localDate.month - 1, localDate.day);
   const zenith = 90.83; // Official zenith for sunrise/sunset
   const D2R = Math.PI / 180;
   const R2D = 180 / Math.PI;
@@ -153,8 +158,18 @@ export function getSunTimes(date: Date, lat = 13.0827, lon = 80.2707) {
     let UT = (T - lngHour) % 24;
     if (UT < 0) UT += 24;
 
-    // Convert UTC to local date time
-    const localOffset = -date.getTimezoneOffset() / 60;
+    // The UTC event can fall on the day before or after the location's calendar date.
+    const nominalEventTime = localDateAsUtc + UT * 3600000;
+    const eventTime = [-millisecondsPerDay, 0, millisecondsPerDay]
+      .map((adjustment) => nominalEventTime + adjustment)
+      .find((candidate) => {
+        const candidateDate = getZonedDateParts(new Date(candidate), timeZone);
+        return candidateDate.year === localDate.year
+          && candidateDate.month === localDate.month
+          && candidateDate.day === localDate.day;
+      }) ?? nominalEventTime;
+
+    const localOffset = getTimeZoneOffsetHours(new Date(eventTime), timeZone);
     let localHours = (UT + localOffset) % 24;
     if (localHours < 0) localHours += 24;
     return localHours;

@@ -18,6 +18,7 @@ import {
   getSunTimes,
   MoonPhaseInfo
 } from './astronomy';
+import { getZonedDateParts } from './timeZone';
 
 export interface TimeRange {
   start: string;
@@ -46,15 +47,22 @@ export interface DailyPanchangam {
 
 // Convert fractional hours (e.g. 7.5) to formatted "07:30 AM"
 export function formatHours(hours: number): string {
-  const h = Math.floor(hours);
-  const m = Math.floor((hours - h) * 60);
+  const normalizedHours = ((hours % 24) + 24) % 24;
+  const h = Math.floor(normalizedHours);
+  const m = Math.floor((normalizedHours - h) * 60);
   const period = h >= 12 ? 'PM' : 'AM';
   const displayH = h % 12 === 0 ? 12 : h % 12;
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(displayH)}:${pad(m)} ${period}`;
 }
 
-export function calculatePanchangam(date: Date, lat = 13.0827, lon = 80.2707): DailyPanchangam {
+export function calculatePanchangam(
+  date: Date,
+  lat = 13.0827,
+  lon = 80.2707,
+  timeZone = 'Asia/Kolkata'
+): DailyPanchangam {
+  const localDate = getZonedDateParts(date, timeZone);
   const jd = getJulianDay(date);
   const t = getJulianCenturies(jd);
   const ayanamsha = getLahiriAyanamsha(t);
@@ -103,24 +111,25 @@ export function calculatePanchangam(date: Date, lat = 13.0827, lon = 80.2707): D
 
   // 4. Tamil 60-Year Jovian Cycle
   // Chithirai 1 of 2024 is Krodhi (index 37)
-  const gregorianYear = date.getFullYear();
+  const gregorianYear = localDate.year;
   // If date is before April 14 (Chithirai 1), it belongs to previous Tamil Year
-  const isBeforeNewYear = date.getMonth() < 3 || (date.getMonth() === 3 && date.getDate() < 14);
+  const isBeforeNewYear = localDate.month < 4 || (localDate.month === 4 && localDate.day < 14);
   const effectiveYear = isBeforeNewYear ? gregorianYear - 1 : gregorianYear;
   // Year 2024 = index 37 (Krodhi) -> offset formula: (effectiveYear - 1987 + 60) % 60
   const yearIndex = (effectiveYear - 1987 + 60) % 60;
   const tamilYear = TAMIL_YEARS[yearIndex] || TAMIL_YEARS[0];
 
   // 5. Weekday
-  const dayOfWeek = date.getDay(); // 0 is Sunday
+  const dayOfWeek = localDate.dayOfWeek; // 0 is Sunday
   const weekday = TAMIL_WEEKDAYS[dayOfWeek];
 
   // 6. Moon Phase
   const moonPhase = getMoonPhase(date);
 
   // 7. Auspicious & Inauspicious Timings
-  const { sunriseHours, sunsetHours } = getSunTimes(date, lat, lon);
-  const dayLength = sunsetHours - sunriseHours;
+  const { sunriseHours, sunsetHours } = getSunTimes(date, lat, lon, timeZone);
+  const elapsedSunsetHours = sunsetHours < sunriseHours ? sunsetHours + 24 : sunsetHours;
+  const dayLength = elapsedSunsetHours - sunriseHours;
   const segment = dayLength / 8;
 
   // Rahu Kalam Segment Index (1-based from Sunrise: Sun=8, Mon=2, Tue=7, Wed=5, Thu=6, Fri=4, Sat=3)
@@ -185,6 +194,7 @@ export function calculatePanchangam(date: Date, lat = 13.0827, lon = 80.2707): D
     weekday,
     gregorianFormatted: date.toLocaleDateString('en-US', {
       weekday: 'long',
+      timeZone,
       year: 'numeric',
       month: 'long',
       day: 'numeric'
