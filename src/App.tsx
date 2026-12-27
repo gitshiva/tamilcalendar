@@ -18,7 +18,7 @@ export function App() {
 
   // Compute daily panchangam deterministically
   const panchangam = useMemo(() => {
-    return calculatePanchangam(selectedDate, location.lat, location.lon);
+    return calculatePanchangam(selectedDate, location.lat, location.lon, location.timeZone);
   }, [selectedDate, location]);
 
   const handleToggleLang = () => {
@@ -34,6 +34,7 @@ export function App() {
       {/* App Header */}
       <Header
         currentDate={selectedDate}
+        timeZone={location.timeZone}
         onDateChange={setSelectedDate}
         lang={lang}
         onToggleLang={handleToggleLang}

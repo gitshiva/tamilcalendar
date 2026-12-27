@@ -7,19 +7,20 @@ export interface LocationPreset {
   nameTa: string;
   lat: number;
   lon: number;
+  timeZone: string;
 }
 
 export const LOCATION_PRESETS: LocationPreset[] = [
-  { name: 'Chennai, India', nameTa: 'சென்னை', lat: 13.0827, lon: 80.2707 },
-  { name: 'Madurai, India', nameTa: 'மதுரை', lat: 9.9252, lon: 78.1198 },
-  { name: 'Jaffna, Sri Lanka', nameTa: 'யாழ்ப்பாணம்', lat: 9.6615, lon: 80.0255 },
-  { name: 'Singapore', nameTa: 'சிங்கப்பூர்', lat: 1.3521, lon: 103.8198 },
-  { name: 'Kuala Lumpur, Malaysia', nameTa: 'கோலாலம்பூர்', lat: 3.1390, lon: 101.6869 },
-  { name: 'London, UK', nameTa: 'லண்டன்', lat: 51.5074, lon: -0.1278 },
-  { name: 'Toronto, Canada', nameTa: 'டொராண்டோ', lat: 43.6532, lon: -79.3832 },
-  { name: 'San Jose, USA (Bay Area)', nameTa: 'சான் ஓசே (கலிபோர்னியா)', lat: 37.3382, lon: -121.8863 },
-  { name: 'New York, USA', nameTa: 'நியூயார்க்', lat: 40.7128, lon: -74.0060 },
-  { name: 'Sydney, Australia', nameTa: 'சிட்னி', lat: -33.8688, lon: 151.2093 }
+  { name: 'Chennai, India', nameTa: 'சென்னை', lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata' },
+  { name: 'Madurai, India', nameTa: 'மதுரை', lat: 9.9252, lon: 78.1198, timeZone: 'Asia/Kolkata' },
+  { name: 'Jaffna, Sri Lanka', nameTa: 'யாழ்ப்பாணம்', lat: 9.6615, lon: 80.0255, timeZone: 'Asia/Colombo' },
+  { name: 'Singapore', nameTa: 'சிங்கப்பூர்', lat: 1.3521, lon: 103.8198, timeZone: 'Asia/Singapore' },
+  { name: 'Kuala Lumpur, Malaysia', nameTa: 'கோலாலம்பூர்', lat: 3.1390, lon: 101.6869, timeZone: 'Asia/Kuala_Lumpur' },
+  { name: 'London, UK', nameTa: 'லண்டன்', lat: 51.5074, lon: -0.1278, timeZone: 'Europe/London' },
+  { name: 'Toronto, Canada', nameTa: 'டொராண்டோ', lat: 43.6532, lon: -79.3832, timeZone: 'America/Toronto' },
+  { name: 'San Jose, USA (Bay Area)', nameTa: 'சான் ஓசே (கலிபோர்னியா)', lat: 37.3382, lon: -121.8863, timeZone: 'America/Los_Angeles' },
+  { name: 'New York, USA', nameTa: 'நியூயார்க்', lat: 40.7128, lon: -74.0060, timeZone: 'America/New_York' },
+  { name: 'Sydney, Australia', nameTa: 'சிட்னி', lat: -33.8688, lon: 151.2093, timeZone: 'Australia/Sydney' }
 ];
 
 interface LocationModalProps {
@@ -47,7 +48,8 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             name: 'Current Location',
             nameTa: 'தற்போதைய இடம்',
             lat: pos.coords.latitude,
-            lon: pos.coords.longitude
+            lon: pos.coords.longitude,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
           });
           onClose();
         },
