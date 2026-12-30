@@ -156,3 +156,55 @@ export const NAKSHATRAS: TamilEntity[] = [
   { id: 'uttara_bhadrapada', ta: 'உத்திரட்டாதி', en: 'Uthirattathi (Uttara Bhadrapada)' },
   { id: 'revati', ta: 'ரேவதி', en: 'Revati' }
 ];
+
+export interface YogamEntity extends TamilEntity {
+  isAuspicious: boolean;
+}
+
+export const YOGAMS: YogamEntity[] = [
+  { id: '1', ta: 'விஷ்கம்பம்', en: 'Vishkambha', isAuspicious: false },
+  { id: '2', ta: 'ப்ரீதி', en: 'Priti', isAuspicious: true },
+  { id: '3', ta: 'ஆயுஷ்மான்', en: 'Ayushman', isAuspicious: true },
+  { id: '4', ta: 'சௌபாக்கியம்', en: 'Saubhagya', isAuspicious: true },
+  { id: '5', ta: 'சோபனம்', en: 'Shobhana', isAuspicious: true },
+  { id: '6', ta: 'அதிகண்டம்', en: 'Atiganda', isAuspicious: false },
+  { id: '7', ta: 'சுகர்மம்', en: 'Sukarma', isAuspicious: true },
+  { id: '8', ta: 'திருதி', en: 'Dhriti', isAuspicious: true },
+  { id: '9', ta: 'சூலம்', en: 'Shula', isAuspicious: false },
+  { id: '10', ta: 'கண்டம்', en: 'Ganda', isAuspicious: false },
+  { id: '11', ta: 'விருத்தி', en: 'Vriddhi', isAuspicious: true },
+  { id: '12', ta: 'துருவம்', en: 'Dhruva', isAuspicious: true },
+  { id: '13', ta: 'வியாகாதம்', en: 'Vyaghata', isAuspicious: false },
+  { id: '14', ta: 'ஹரிஷணம்', en: 'Harshana', isAuspicious: true },
+  { id: '15', ta: 'வஜ்ரம்', en: 'Vajra', isAuspicious: false },
+  { id: '16', ta: 'சித்தி', en: 'Siddhi', isAuspicious: true },
+  { id: '17', ta: 'வியதிபாதம்', en: 'Vyatipata', isAuspicious: false },
+  { id: '18', ta: 'வரியான்', en: 'Variyana', isAuspicious: true },
+  { id: '19', ta: 'பரிகம்', en: 'Parigha', isAuspicious: false },
+  { id: '20', ta: 'சிவம்', en: 'Shiva', isAuspicious: true },
+  { id: '21', ta: 'சித்தம்', en: 'Siddha', isAuspicious: true },
+  { id: '22', ta: 'சாத்தியம்', en: 'Sadhya', isAuspicious: true },
+  { id: '23', ta: 'சுபம்', en: 'Shubha', isAuspicious: true },
+  { id: '24', ta: 'சுக்லம்', en: 'Shukla', isAuspicious: true },
+  { id: '25', ta: 'பிரமம்', en: 'Brahma', isAuspicious: true },
+  { id: '26', ta: 'இந்திரம்', en: 'Indra', isAuspicious: true },
+  { id: '27', ta: 'வைதிருதி', en: 'Vaidhriti', isAuspicious: false },
+];
+
+const MOVING_KARANAMS: TamilEntity[] = [
+  { id: '1', ta: 'பவ', en: 'Bava' },
+  { id: '2', ta: 'பாலவ', en: 'Balava' },
+  { id: '3', ta: 'கௌலவ', en: 'Kaulava' },
+  { id: '4', ta: 'தைதில', en: 'Taitila' },
+  { id: '5', ta: 'கர', en: 'Garaja' },
+  { id: '6', ta: 'வணிஜ', en: 'Vanija' },
+  { id: '7', ta: 'விஷ்டி', en: 'Vishti' },
+];
+
+export const KARANAMS: TamilEntity[] = [
+  { id: '11', ta: 'கிம்ஸ்துக்ன', en: 'Kimstughna' },
+  ...Array.from({ length: 8 }, () => MOVING_KARANAMS).flat(),
+  { id: '8', ta: 'சகுனி', en: 'Shakuni' },
+  { id: '9', ta: 'சதுஷ்பாத', en: 'Chatushpada' },
+  { id: '10', ta: 'நாக', en: 'Naga' },
+];

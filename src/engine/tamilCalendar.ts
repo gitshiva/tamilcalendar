@@ -19,6 +19,7 @@ import {
   MoonPhaseInfo
 } from './astronomy';
 import { getZonedDateParts } from './timeZone';
+import { getKaranam, getYogam } from './panchangam';
 
 export interface TimeRange {
   start: string;
@@ -182,9 +183,8 @@ export function calculatePanchangam(
   }
 
   // 9. Yogam & Karanam
-  const yogamSum = (sunNirayana + moonNirayana) % 360;
-  const yogamNum = Math.floor(yogamSum / (360 / 27));
-  const isAuspiciousYogam = yogamNum % 3 !== 2;
+  const yogam = getYogam(sunNirayana, moonNirayana);
+  const karanam = getKaranam(diff);
 
   return {
     date,
@@ -211,12 +211,12 @@ export function calculatePanchangam(
       index: nakshatraIndex
     },
     yogam: {
-      ta: isAuspiciousYogam ? 'சுப யோகம்' : 'மரண யோகம்',
-      en: isAuspiciousYogam ? 'Subha Yogam' : 'Marana Yogam'
+      ta: `${yogam.ta} (${yogam.isAuspicious ? 'சுப யோகம்' : 'மரண யோகம்'})`,
+      en: `${yogam.en} (${yogam.isAuspicious ? 'Subha Yogam' : 'Marana Yogam'})`
     },
     karanam: {
-      ta: 'பவ / பாலவ',
-      en: 'Bava / Balava'
+      ta: karanam.ta,
+      en: karanam.en
     },
     rahuKalam: {
       start: formatHours(rahuStart),
