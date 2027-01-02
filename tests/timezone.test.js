@@ -27,6 +27,14 @@ function assertClose(actual, expected) {
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} did not equal ${expected}`);
 }
 
+function formattedHoursToHours(value) {
+  const match = /^(\d{2}):(\d{2}) (AM|PM)$/.exec(value);
+  assert.ok(match, `unexpected formatted hours: ${value}`);
+  let hours = Number(match[1]) % 12;
+  if (match[3] === 'PM') hours += 12;
+  return hours + Number(match[2]) / 60;
+}
+
 test('every preset gives the same solar times and periods from different browser zones', () => {
   const dates = [
     '2026-03-08T00:30:00Z',
@@ -61,6 +69,7 @@ test('every preset gives the same solar times and periods from different browser
           assert.deepEqual(panchangam.rahuKalam, wanted.panchangam.rahuKalam);
           assert.deepEqual(panchangam.yamagandam, wanted.panchangam.yamagandam);
           assert.deepEqual(panchangam.kuligai, wanted.panchangam.kuligai);
+          assert.deepEqual(panchangam.nallaNeram, wanted.panchangam.nallaNeram);
         });
       });
     }
@@ -80,6 +89,49 @@ test('London and New York reproduce their documented local clocks', () => {
     assert.deepEqual(panchangam.rahuKalam, { start: '03:25 PM', end: '04:35 PM' });
     assert.equal(panchangam.weekday.en, 'Sunday');
   });
+});
+
+test('Nalla Neram windows stay inside local daylight for every preset', () => {
+  const dates = [
+    '2026-03-08T12:00:00Z',
+    '2026-06-21T12:00:00Z',
+    '2026-10-25T12:00:00Z',
+    '2026-12-28T12:00:00Z',
+  ];
+  const minute = 1 / 60;
+
+  for (const isoDate of dates) {
+    const date = new Date(isoDate);
+    for (const location of LOCATION_PRESETS) {
+      const { sunriseHours, sunsetHours } = getSunTimes(date, location.lat, location.lon, location.timeZone);
+      const { nallaNeram } = calculatePanchangam(date, location.lat, location.lon, location.timeZone);
+      assert.equal(nallaNeram.length, 2, `${location.name} ${isoDate}`);
+      for (const range of nallaNeram) {
+        const start = formattedHoursToHours(range.start);
+        const end = formattedHoursToHours(range.end);
+        assert.ok(
+          start >= sunriseHours - minute - 1e-9,
+          `${location.name} ${isoDate}: ${range.start} starts before sunrise ${sunriseHours}`,
+        );
+        assert.ok(
+          end <= sunsetHours + minute + 1e-9,
+          `${location.name} ${isoDate}: ${range.end} ends after sunset ${sunsetHours}`,
+        );
+        assert.ok(end > start, `${location.name} ${isoDate}: ${range.start} - ${range.end} is not increasing`);
+      }
+    }
+  }
+});
+
+test('London winter Nalla Neram follows its late sunrise and early sunset', () => {
+  const london = locations['London, UK'];
+  const date = new Date('2026-12-28T12:00:00Z');
+  const panchangam = calculatePanchangam(date, london.lat, london.lon, london.timeZone);
+  assert.equal(panchangam.weekday.en, 'Monday');
+  assert.deepEqual(panchangam.nallaNeram, [
+    { start: '08:25 AM', end: '09:05 AM' },
+    { start: '02:58 PM', end: '03:38 PM' },
+  ]);
 });
 
 test('civil date, weekday, and Tamil year use the selected zone', () => {
