@@ -151,6 +151,11 @@ export function calculatePanchangam(
   const kuliEnd = kuliStart + segment;
 
   // Nalla Neram (General standard good timing morning & evening)
+  // The table is the standard weekday chart for a 6:00 AM to 6:00 PM day.
+  // Map its hours proportionally onto this location's sunrise-to-sunset
+  // daylight, so the windows move with the local day like Rahu Kalam.
+  const NALLA_NERAM_REFERENCE_SUNRISE = 6;
+  const NALLA_NERAM_REFERENCE_DAY_LENGTH = 12;
   const nallaNeramMap = [
     [{ s: 7.5, e: 9.0 }, { s: 16.5, e: 18.0 }], // Sun
     [{ s: 6.5, e: 7.5 }, { s: 16.5, e: 17.5 }], // Mon
@@ -160,9 +165,11 @@ export function calculatePanchangam(
     [{ s: 9.0, e: 10.5 }, { s: 16.5, e: 17.5 }], // Fri
     [{ s: 7.5, e: 9.0 }, { s: 16.5, e: 18.0 }]   // Sat
   ];
+  const toLocalDayHours = (referenceHour: number) =>
+    sunriseHours + ((referenceHour - NALLA_NERAM_REFERENCE_SUNRISE) / NALLA_NERAM_REFERENCE_DAY_LENGTH) * dayLength;
   const nallaNeramRanges = nallaNeramMap[dayOfWeek].map(r => ({
-    start: formatHours(r.s),
-    end: formatHours(r.e)
+    start: formatHours(toLocalDayHours(r.s)),
+    end: formatHours(toLocalDayHours(r.e))
   }));
 
   // 8. Detect Special Vratas / Sacred Days
